@@ -68,7 +68,7 @@ function report(){
 
 Date: ${date}
 
-1. District-wise Today DPR
+District-wise Today DPR
 
 Sidhi
 ${lines(x=>x.s)}
@@ -76,10 +76,10 @@ ${lines(x=>x.s)}
 Singrauli
 ${lines(x=>x.g)}
 
-2. Overall GA Today DPR
+Overall GA Today DPR
 ${lines(x=>x.s+x.g)}
 
-3. District-wise Overall Cumulative
+District-wise Overall Cumulative
 
 Sidhi
 ${lines(x=>x.cs)}
@@ -87,7 +87,7 @@ ${lines(x=>x.cs)}
 Singrauli
 ${lines(x=>x.cg)}
 
-4. GA-wise Overall Cumulative
+GA-wise Overall Cumulative
 ${lines(x=>x.cs+x.cg)}`;
 }
 $("save").onclick=()=>{
