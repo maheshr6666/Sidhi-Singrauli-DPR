@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b5d">
+<link rel="manifest" href="manifest.json">
+<title>Sidhi-Singrauli DPR</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#172b3a;background:#f3f6f9}*{box-sizing:border-box}
+body{margin:0;padding:16px;max-width:760px;margin:auto}.head{background:#123b5d;color:white;padding:18px;border-radius:16px}
+h1{font-size:21px;margin:0 0 6px}.sub{opacity:.85;font-size:13px}
+.card{background:white;padding:16px;border-radius:14px;margin:14px 0;box-shadow:0 2px 10px #122b3a12}
+h2{font-size:17px;margin:0 0 12px;color:#123b5d}.district{border:1px solid #dce5ec;border-radius:12px;padding:12px;margin:10px 0}
+h3{margin:0 0 10px;font-size:15px}.field{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+input{width:100%;padding:10px;border:1px solid #cbd6df;border-radius:8px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:10px 6px;border-bottom:1px solid #e7edf2;text-align:right}td:first-child,th:first-child{text-align:left}
+.total{font-weight:bold;color:#087443}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:10px;padding:13px;font-weight:bold;font-size:14px;background:#123b5d;color:white}
+button.alt{background:#e5edf3;color:#123b5d}.note{font-size:12px;color:#607382;line-height:1.5}
+.status{padding:10px;background:#eaf6ef;border-radius:8px;color:#17633a;font-size:13px;display:none}
+@media(max-width:420px){body{padding:10px}.buttons{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="head"><h1>Daily Progress Report</h1><div class="sub">Sidhi-Singrauli GA • DPR Calculator</div></div>
+<div class="card">
+<h2>Reporting date</h2><input id="date" type="date">
+<p class="note">Enter today's quantities for both districts. Totals and cumulative figures update automatically.</p>
+</div>
+<div class="card"><h2>1. District-wise Today DPR</h2><div id="inputs"></div></div>
+<div class="card"><h2>2. Overall GA Today DPR</h2><div id="today"></div></div>
+<div class="card"><h2>3. District-wise Overall Cumulative</h2><div id="districtCum"></div></div>
+<div class="card"><h2>4. GA-wise Overall Cumulative</h2><div id="gaCum"></div></div>
+<div class="card">
+<div class="buttons"><button id="save">Save Today's DPR</button><button class="alt" id="copy">Copy Complete DPR</button></div>
+<p id="status" class="status"></p>
+<p class="note">Saved figures stay in this browser on this phone. Use the same Chrome profile each day. For safety, copy the DPR after saving as a backup.</p>
+</div>
+<div class="card"><h2>Previous saved DPRs</h2><div id="history" class="note">No saved reports yet.</div></div>
+<script>
+const segments=["LMC","Conversion","SAP ISU Activation","Notice Served"];
+const keys=["lmc","conversion","isu","notice"];
+const initial={sidhi:{lmc:5787,conversion:2649,isu:2460,notice:510},singrauli:{lmc:5902,conversion:3058,isu:2450,notice:178}};
+const $=id=>document.getElementById(id);
+let opening=JSON.parse(localStorage.getItem("dprOpening")||"null")||initial;
+let history=JSON.parse(localStorage.getItem("dprHistory")||"[]");
+const today=new Date(); $("date").value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+function buildInputs(){
+ $("inputs").innerHTML=["Sidhi","Singrauli"].map(d=>`<div class="district"><h3>${d}</h3>${segments.map((s,i)=>`<label class="field">${s}<input type="number" min="0" step="1" value="0" id="${d.toLowerCase()}_${keys[i]}"></label>`).join("")}</div>`).join("");
+ $("inputs").querySelectorAll("input").forEach(x=>x.addEventListener("input",render));
+}
+function qty(d,k){return Math.max(0,Number($(`${d}_${k}`).value)||0)}
+function fmt(n){return Math.round(n).toLocaleString("en-IN")}
+function calc(){
+ return keys.map(k=>({name:segments[keys.indexOf(k)],s:qty("sidhi",k),g:qty("singrauli",k),cs:(opening.sidhi[k]||0)+qty("sidhi",k),cg:(opening.singrauli[k]||0)+qty("singrauli",k)}));
+}
+function table(rows,cols){return `<table><tr><th>Particulars</th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>${rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</table>`}
+function render(){
+ const a=calc();
+ $("today").innerHTML=table(a.map(x=>[x.name,x.s+x.g]),["GA total"]);
+ $("districtCum").innerHTML=table(a.map(x=>[x.name,x.cs,x.cg]),["Sidhi","Singrauli"]);
+ $("gaCum").innerHTML=table(a.map(x=>[x.name,x.cs+x.cg]),["GA cumulative"]);
+}
+function report(){
+ const a=calc(), date=$("date").value.split("-").reverse().join(".");
+ return `Daily Progress Report – Sidhi-Singrauli GA\\n\\nDate: ${date}\\n\\n1. District-wise Today DPR\\n\\nSidhi\\n${a.map(x=>x.name+": "+fmt(x.s)).join("\\n")}\\n\\nSingrauli\\n${a.map(x=>x.name+": "+fmt(x.g)).join("\\n")}\\n\\n2. Overall GA Today DPR\\n${a.map(x=>x.name+": "+fmt(x.s+x.g)).join("\\n")}\\n\\n3. District-wise Overall Cumulative\\n\\nSidhi\\n${a.map(x=>x.name+": "+fmt(x.cs)).join("\\n")}\\n\\nSingrauli\\n${a.map(x=>x.name+": "+fmt(x.cg)).join("\\n")}\\n\\n4. GA-wise Overall Cumulative\\n${a.map(x=>x.name+": "+fmt(x.cs+x.cg)).join("\\n")}`;
+}
+$("save").onclick=()=>{
+ const date=$("date").value;if(!date){alert("Select the reporting date.");return}
+ const a=calc();
+ opening={sidhi:{},singrauli:{}};
+ keys.forEach((k,i)=>{opening.sidhi[k]=a[i].cs;opening.singrauli[k]=a[i].cg});
+ history=history.filter(x=>x.date!==date);
+ history.unshift({date,report:report(),opening:JSON.parse(JSON.stringify(opening))});
+ history.sort((x,y)=>x.date.localeCompare(y.date));
+ localStorage.setItem("dprOpening",JSON.stringify(opening));
+ localStorage.setItem("dprHistory",JSON.stringify(history));
+ $("status").style.display="block";$("status").textContent="Saved. These cumulative figures are now the opening balances for your next DPR.";
+ showHistory();
+};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(report());$("status").style.display="block";$("status").textContent="Complete DPR copied. You can paste it into WhatsApp."}catch(e){alert("Copy not available. Please select and copy the report from the saved history.")}};
+function showHistory(){$("history").innerHTML=history.length?history.map(x=>`<details><summary>${x.date.split("-").reverse().join(".")}</summary><pre style="white-space:pre-wrap;font:13px Arial">${x.report.replaceAll("\\n","\n")}</pre></details>`).join(""):"No saved reports yet."}
+buildInputs();render();showHistory();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
