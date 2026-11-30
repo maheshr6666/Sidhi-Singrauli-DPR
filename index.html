@@ -70,26 +70,26 @@ Date: ${date}
 
 District-wise Today DPR
 
- Sidhi
- ${lines(x=>x.s)}
+Sidhi
+${lines(x=>x.s)}
 
- Singrauli
- ${lines(x=>x.g)}
+Singrauli
+${lines(x=>x.g)}
 
 Overall GA Today DPR
- ${lines(x=>x.s+x.g)}
+${lines(x=>x.s+x.g)}
 
 District-wise Overall Cumulative
 
 Sidhi
- ${lines(x=>x.cs)}
+${lines(x=>x.cs)}
 
 Singrauli
- ${lines(x=>x.cg)}
+${lines(x=>x.cg)}
 
 GA-wise Overall Cumulative
- ${lines(x=>x.cs+x.cg)}`;
- }
+${lines(x=>x.cs+x.cg)}`;
+}
 $("save").onclick=()=>{
  const date=$("date").value;if(!date){alert("Select the reporting date.");return}
  const a=calc();
