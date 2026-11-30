@@ -63,7 +63,32 @@ function render(){
 }
 function report(){
  const a=calc(), date=$("date").value.split("-").reverse().join(".");
- return `Daily Progress Report – Sidhi-Singrauli GA\\n\\nDate: ${date}\\n\\n1. District-wise Today DPR\\n\\nSidhi\\n${a.map(x=>x.name+": "+fmt(x.s)).join("\\n")}\\n\\nSingrauli\\n${a.map(x=>x.name+": "+fmt(x.g)).join("\\n")}\\n\\n2. Overall GA Today DPR\\n${a.map(x=>x.name+": "+fmt(x.s+x.g)).join("\\n")}\\n\\n3. District-wise Overall Cumulative\\n\\nSidhi\\n${a.map(x=>x.name+": "+fmt(x.cs)).join("\\n")}\\n\\nSingrauli\\n${a.map(x=>x.name+": "+fmt(x.cg)).join("\\n")}\\n\\n4. GA-wise Overall Cumulative\\n${a.map(x=>x.name+": "+fmt(x.cs+x.cg)).join("\\n")}`;
+ const lines = (valueFn) => a.map((x,i)=>(i+1)+". "+x.name+": "+fmt(valueFn(x))).join("\n");
+ return `Daily Progress Report – Sidhi-Singrauli GA
+
+Date: ${date}
+
+1. District-wise Today DPR
+
+Sidhi
+${lines(x=>x.s)}
+
+Singrauli
+${lines(x=>x.g)}
+
+2. Overall GA Today DPR
+${lines(x=>x.s+x.g)}
+
+3. District-wise Overall Cumulative
+
+Sidhi
+${lines(x=>x.cs)}
+
+Singrauli
+${lines(x=>x.cg)}
+
+4. GA-wise Overall Cumulative
+${lines(x=>x.cs+x.cg)}`;
 }
 $("save").onclick=()=>{
  const date=$("date").value;if(!date){alert("Select the reporting date.");return}
